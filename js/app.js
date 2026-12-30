@@ -444,7 +444,9 @@
       n++;
       return '<tr><td class="n">' + n + '</td><td>' + esc(l.concept) + '</td><td class="r">' + esc(cantidad(l.qty)) + '</td><td class="r">' + euros(l.price) + '</td><td class="r b">' + euros(P.r2(l.qty * l.price)) + '</td></tr>';
     }).join('');
-    var marca = E.logo ? '<img class="h-logo" id="hLogo" src="' + esc(E.logo) + '" alt="' + esc(E.comercial || E.name) + '">'
+    function safeLogoUrl(u) { return typeof u === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; }
+    var safeLogo = safeLogoUrl(E.logo);
+    var marca = safeLogo ? '<img class="h-logo" id="hLogo" src="' + esc(safeLogo) + '" alt="' + esc(E.comercial || E.name) + '">'
       : '<div class="h-marca" id="hMarca">' + esc(E.comercial || E.name) + '</div>';
     var contacto = [E.phone ? '☎ ' + esc(E.phone) : '', E.email ? '✉ ' + esc(E.email) : ''].filter(Boolean).join(' · ');
     var vence = '';
@@ -682,7 +684,8 @@
       document.getElementById('eibaninfo').textContent = !iban.value.trim() ? '' : P.validaIban(iban.value) ? '✔ IBAN correcto' : '⚠ Revise el IBAN: no parece correcto.';
     }
     function pintaLogo() {
-      document.getElementById('logoPrev').innerHTML = tmp.logo ? '<img class="logo-prev" id="logoImg" src="' + esc(tmp.logo) + '" alt="Su logo">' : '<p class="sin-logo" id="sinLogo">Sin logo todavía</p>';
+      var safeTmpLogo = typeof tmp.logo === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(tmp.logo) ? tmp.logo : '';
+      document.getElementById('logoPrev').innerHTML = safeTmpLogo ? '<img class="logo-prev" id="logoImg" src="' + esc(safeTmpLogo) + '" alt="Su logo">' : '<p class="sin-logo" id="sinLogo">Sin logo todavía</p>';
       document.getElementById('equitalogo').hidden = !tmp.logo;
     }
     [nif, mail, iban].forEach(function (e) { e.addEventListener('input', info); }); info(); pintaLogo();
